@@ -600,8 +600,8 @@ function loadAdmin(){rpc('admin').then(function(d){D=d;shell();}).catch(function
 function grade(t){var s=D.settings;return t>=s.gradeA?'A':t>=s.gradeB?'B':t>=s.gradeC?'C':'';}
 function pts(g,r){var s=D.settings;return (g?+s['point'+g]:0)+(r<=3&&r>0?+s['p'+r]||0:0);}
 function parts(c){return D.regs.filter(function(r){return r.items.indexOf(c)>=0;}).sort(function(a,b){return a.regNo-b.regNo;});}
-function teamKey(r){return r.sd;}
-function isGrp(c){var i=item(c);return !!i&&i.kind==='grp';}
+function teamKey(r){return String(r.sd).toUpperCase().replace(/\s+/g,'');}
+function isGrp(c){var i=item(c);return !!i&&(i.kind==='grp'||mlNorm(i.name).indexOf('സംഘഗാന')>=0);}
 /* group item → each team's first registrant is leader */
 function entries(c){if(!isGrp(c))return parts(c);var s={};return parts(c).filter(function(r){var k=teamKey(r);if(s[k])return false;return s[k]=1;});}
 function mates(c,r){return isGrp(c)?parts(c).filter(function(x){return teamKey(x)===teamKey(r);}):[r];}
@@ -821,12 +821,12 @@ P.call=function(v){picker(v,function(c,h){out(h,'<div class="sheet">'+band('CALL
 function ordOf(c){return D.order.find(function(o){return o.code===c;})||{};}
 P.time=function(v){picker(v,function(c,h){
   var o=ordOf(c),n=entries(c);
-  out(h,'<div class="sheet">'+band('TIME STAMP',c)+'<div style="display:flex;justify-content:space-between;border:1px solid #999;border-bottom:0;padding:8px 14px;font-weight:700;font-size:13px"><span>Date: '+(esc(dmy(o.date))||'____________')+'</span><span>Stage: '+(esc(o.stage)||'____________')+'</span><span>Time: '+(t12(o.time)||'____________')+'</span><span>Allotted Time: ____________</span></div>'+tbl(['Sl No','Reg No','Code Number','Starting Time','Ending Time','Total Time','Remarks'],n.map(function(r,i){return [i+1,r.regNo,'','','','',''];}),'tall')+'<div class="sig"><span>Time Keeper: ____________________</span><span>Stage Manager: ____________________</span></div></div>','time-stamp-'+c);});};
+  out(h,'<div class="sheet">'+band('TIME STAMP',c)+'<div style="display:flex;justify-content:space-between;border:1px solid #999;border-bottom:0;padding:8px 14px;font-weight:700;font-size:13px"><span>Date: '+(esc(dmy(o.date))||'____________')+'</span><span>Stage: '+(esc(o.stage)||'____________')+'</span><span>Time: '+(t12(o.time)||'____________')+'</span><span>Allotted Time: ____________</span></div>'+tbl(['Sl No','Reg No','Code Number','Starting Time','Ending Time','Total Time','Remarks'],n.map(function(r,i){return [i+1,'','','','','',''];}),'tall')+'<div class="sig"><span>Time Keeper: ____________________</span><span>Stage Manager: ____________________</span></div></div>','time-stamp-'+c);});};
 P.tab=function(v){picker(v,function(c,h){var g=isGrp(c);out(h,'<div class="sheet">'+band('TABULATION SHEET',c)+tbl(['Sl No',g?'Group Leader Reg No':'Reg No','Code Number','J1','J2','J3','Total','Grade','Rank'],entries(c).map(function(r,i){return [i+1,'','','','','','','',''];}),'tab')+'<div class="sig"><span>Judge 1: ________________</span><span>Judge 2: ________________</span><span>Judge 3: ________________</span></div></div>','tabulation-'+c);});};
 P.judge=function(v){picker(v,function(c,h){
   var n=Math.max(20,Math.ceil(entries(c).length/20)*20),pgs='',p,i;
-  for(p=0;p<n;p+=20){var b='';for(i=p;i<p+20;i++)b+='<tr><td>'+(i+1)+'</td>'+'<td></td>'.repeat(7)+'</tr>';
-   pgs+='<div class="sheet js" style="break-after:'+(p+20<n?'page':'auto')+'"><div class="h"><img src="'+logo()+'" alt=""><div><b>'+esc(titleY())+'</b><br>'+esc(D.settings.org)+'<br>'+esc(metaLine())+'</div></div><table><colgroup><col style="width:7%"><col style="width:10%"><col style="width:8%"><col style="width:8%"><col style="width:8%"><col style="width:8%"><col style="width:13%"><col></colgroup><thead><tr><th colspan="8" class="l">ITEM : '+esc(c+' - '+iname(c))+'</th></tr><tr><th colspan="8">SCORE SHEET</th></tr><tr><th>Sl. No.</th><th>CODE</th><th></th><th></th><th></th><th></th><th>IN FIGURE</th><th>IN WORDS</th></tr></thead><tbody>'+b+'</tbody></table><p>JUDGE : Name and Signature ______________________________</p></div>';}
+  for(p=0;p<n;p+=20){var b='';for(i=p;i<p+20;i++)b+='<tr><td>'+(i+1)+'</td>'+'<td></td>'.repeat(8)+'</tr>';
+   pgs+='<div class="sheet js" style="break-after:'+(p+20<n?'page':'auto')+'"><div class="h"><img src="'+logo()+'" alt=""><div><b>'+esc(titleY())+'</b><br>'+esc(D.settings.org)+'<br>'+esc(metaLine())+'</div></div><table><colgroup><col style="width:6%"><col style="width:11%"><col style="width:11%"><col style="width:8%"><col style="width:8%"><col style="width:8%"><col style="width:8%"><col style="width:12%"><col></colgroup><thead><tr><th colspan="9" class="l">ITEM : '+esc(c+' - '+iname(c))+'</th></tr><tr><th colspan="9">SCORE SHEET</th></tr><tr><th>Sl. No.</th><th>REG NO</th><th>CODE NO</th><th></th><th></th><th></th><th></th><th>IN FIGURE</th><th>IN WORDS</th></tr></thead><tbody>'+b+'</tbody></table><p>JUDGE : Name and Signature ______________________________</p></div>';}
   out(h,pgs,'judges-score-'+c);});};
 P.score=function(v){picker(v,function(c,h){
   var l=entries(c);if(!l.length)return h.innerHTML='<div class="card">No one registered for this item</div>';
