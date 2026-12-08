@@ -471,6 +471,7 @@ button,input,select,textarea{font:inherit;letter-spacing:0}button{cursor:pointer
 @media(max-width:560px){.ivp{padding:14px 6px;border-radius:20px}.ivp.p1{padding:20px 6px}}
 .mq .kf{padding:0}
 .chk label.full{opacity:.6;background:#f3f1f5;cursor:not-allowed}.lm{margin-left:auto;font-style:normal;font-weight:800;font-size:13px;color:#0E6B62;white-space:nowrap}.full .lm{color:#b80d2c}.limn{background:#fff7e0;border-left:4px solid #ffc83d;border-radius:8px;padding:9px 14px;font-size:14.5px;font-weight:600}
+.chk label.full{opacity:1;background:#fdf0f2;border-color:#f0b8c2;color:#8a7a86}.chk label.full input{pointer-events:none}.full .lm{font-size:11.5px;line-height:1.2;text-align:right}.fulln{background:#fdecef;border-left:5px solid #c1121f;border-radius:8px;padding:11px 14px;margin-top:10px;font-size:16px;line-height:1.5;color:#7a0c1c}
 </style><style id="pageCss"></style></head><body>
 <div id="root"></div><div id="printArea"></div><div id="toast" class="hidden" role="status"></div>
 <script>/* ========== helpers ========== */
@@ -497,7 +498,7 @@ function save(a,p,msg){
 function quiet(){}
 function dialog(html,sm){closeDlg();var o=document.createElement('div');o.className='ov';o.id='ov';o.innerHTML='<div class="dlg'+(sm?' sm':'')+'" role="dialog" aria-modal="true"><button class="x" aria-label="Close">✕</button>'+html+'</div>';document.body.appendChild(o);o.querySelector('.x').onclick=closeDlg;return o;}
 function closeDlg(){var o=$('ov');if(o)o.remove();}
-document.addEventListener('keydown',function(e){if(e.key==='Escape')closeDlg();});
+document.addEventListener('keydown',function(e){if(e.key!=='Escape')return;var m=$('fm');if(m)m.remove();else closeDlg();});
 function ask(msg,yes){var o=dialog('<h2 style="font-size:20px">'+esc(msg)+'</h2><div class="br2"><button class="btn bad" id="askY">Yes</button><button class="btn" id="askN">Cancel</button></div>',1);$('askY').onclick=function(){closeDlg();yes();};$('askN').onclick=closeDlg;}
 function item(c){return D.items.find(function(i){return i.code===c;});}
 function iname(c){var i=item(c);return i?i.name:c;}
@@ -561,6 +562,13 @@ function square(file,cb){if(!file)return;var u=URL.createObjectURL(file),im=new 
 /* ഉപജില്ലയിലെ ഒഴിവ് */
 function limOf(c){return Number(isGrp(c)?D.settings.limGrp:D.settings.limInd)||0;}
 function used(sd,c){return ((D.taken||{})[sd]||{})[c]||0;}
+function fullMsg(sd,c){var l=limOf(c);return '<b>'+esc(sd)+'</b> ഉപജില്ലയിൽ നിന്ന് <b>'+esc(iname(c))+'</b> മത്സരത്തിന് '+(l>1?l+' പേർ':'ഒരാൾ')+' രജിസ്ട്രേഷൻ പൂർത്തിയാക്കിയിട്ടുണ്ട്.';}
+/* ഫോമിന് മുകളിൽ വരുന്ന സന്ദേശം (ഫോമിൽ എഴുതിയത് നഷ്ടപ്പെടില്ല) */
+function fullDlg(sd,codes){
+  var e=$('fm');if(e)e.remove();e=document.createElement('div');e.id='fm';e.className='ov';e.style.zIndex=9500;
+  e.innerHTML='<div class="dlg sm" role="alertdialog" aria-modal="true" style="text-align:center"><div style="font-size:60px;line-height:1.2">⛔</div><h2 style="margin:8px 0;color:#c1121f">ALREADY REGISTERED</h2>'+codes.map(function(c){return '<p style="font-size:18px;line-height:1.6;margin:8px 0">'+fullMsg(sd,c)+'</p>';}).join('')+'<p style="margin:8px 0 0">ഈ മത്സരത്തിന് ഇനി രജിസ്റ്റർ ചെയ്യാൻ കഴിയില്ല.</p><button class="go" type="button">ശരി</button></div>';
+  document.body.appendChild(e);var b=e.querySelector('.go');b.onclick=function(){e.remove();};b.focus();
+}
 function closedDlg(){dialog('<div id="clsd" style="text-align:center;padding:10px 0"><div style="font-size:64px;line-height:1.2">🔒</div><h2 style="margin:10px 0;color:#c1121f">രജിസ്ട്രേഷൻ അവസാനിച്ചിരിക്കുന്നു</h2><p style="font-size:17px;margin:0 0 6px">കൂടുതൽ വിവരങ്ങൾക്ക് സംഘാടകരെ ബന്ധപ്പെടുക.</p></div><button class="go" id="okB">ശരി</button>',1);$('okB').onclick=closeDlg;}
 function openReg(){if(D.open)return regForm();closedDlg();rpc('public').then(function(d){if(ADM||!d.open||!$('clsd'))return;D=d;drawPublic();regForm();}).catch(quiet);}
 function regForm(r,adm){
@@ -568,12 +576,23 @@ function regForm(r,adm){
   function chk(cat){return '<h4>'+CAT[cat]+'</h4><div class="chk">'+D.items.filter(function(i){return i.cat===cat;}).map(function(i){return '<label><input type="checkbox" name="it" value="'+esc(i.code)+'"'+(e.items.indexOf(i.code)>=0?' checked':'')+'>'+esc(i.name)+'<em class="lm"></em></label>';}).join('')+'</div>';}
   var o=dialog('<h2>'+(r?'EDIT REGISTRATION — '+esc(r.regNo):'REGISTRATION FORM')+'</h2><form id="rf" novalidate><div class="g2"><label class="f">NAME<input class="cap" name="name" maxlength="80" autocapitalize="characters" autocomplete="name" value="'+esc(e.name)+'"></label><label class="f">SCHOOL<input class="cap" name="school" maxlength="120" autocapitalize="characters" value="'+esc(e.school)+'"></label><label class="f">SUB DISTRICT<select name="sd"><option value="">SELECT SUB DISTRICT</option>'+D.settings.subs.map(function(x){return '<option'+(x===e.sd?' selected':'')+'>'+esc(x)+'</option>';}).join('')+'</select></label><label class="f">PHONE NUMBER<input name="phone" type="tel" inputmode="numeric" maxlength="14" autocomplete="tel" value="'+esc(e.phone)+'"></label></div>'
   +'<div class="phb"><span class="face" id="rfP">📷</span><div><b>PHOTO (OPTIONAL)</b><small>WILL BE SHOWN IN LIVE RESULT IF YOU WIN</small><div class="br2"><label class="pill-btn" style="cursor:pointer">UPLOAD PHOTO<input type="file" accept="image/*" id="rfF" class="vh"></label><button type="button" class="pill-btn hidden" id="rfX">REMOVE</button></div></div></div>'
-  +'<div class="limn">FROM ONE SUB DISTRICT: ONE TEACHER PER ITEM'+D.items.filter(function(i){return i.kind==="grp"&&limOf(i.code);}).map(function(i){return ' · '+esc(i.name)+' : UP TO '+limOf(i.code)+' TEACHERS';}).join('')+'</div>'+chk('stage')+chk('rachana')+'<div class="err" id="rfE" role="alert"></div><button class="go">'+(r?'SAVE':'REGISTER')+'</button></form>');
+  +'<div class="limn">FROM ONE SUB DISTRICT: ONE TEACHER PER ITEM'+D.items.filter(function(i){return i.kind==="grp"&&limOf(i.code);}).map(function(i){return ' · '+esc(i.name)+' : UP TO '+limOf(i.code)+' TEACHERS';}).join('')+'</div><div id="rfG" role="status"></div>'+chk('stage')+chk('rachana')+'<div class="err" id="rfE" role="alert"></div><button class="go">'+(r?'SAVE':'REGISTER')+'</button></form>');
   function show(u){$('rfP').innerHTML=u?'<img src="'+esc(u)+'" alt="">':'📷';$('rfX').classList.toggle('hidden',!u);}
   if(r)photos([r.regNo],function(){if($('rfP')&&photo===undefined)show(PH[r.regNo]);});
   $('rfF').onchange=function(){square($('rfF').files[0],function(u){photo=u;show(u);});};$('rfX').onclick=function(){photo='';$('rfF').value='';show('');};
   o.querySelectorAll('.cap').forEach(caps);
-  function paint(){var f=$('rf');if(!f)return;var sd=f.sd.value;f.querySelectorAll('[name=it]').forEach(function(b){var c=b.value,l=limOf(c),mine=r&&r.sd===sd&&r.items.indexOf(c)>=0,n=sd?used(sd,c):0,full=!!sd&&l&&n>=l&&!mine;b.disabled=full;if(full)b.checked=false;var p=b.closest('label');p.classList.toggle('full',full);p.querySelector('.lm').textContent=!sd||!l?'':full?(l>1?'FULL '+n+'/'+l:'FULL'):l>1?n+'/'+l:'';});}
+  function paint(){
+    var f=$('rf');if(!f)return;var sd=f.sd.value,lost=[],grp=[];
+    f.querySelectorAll('[name=it]').forEach(function(b){
+      var c=b.value,l=limOf(c),mine=r&&r.sd===sd&&r.items.indexOf(c)>=0,n=sd?used(sd,c):0,full=!!sd&&l>0&&n>=l&&!mine,p=b.closest('label');
+      if(full){if(b.checked)lost.push(c);if(isGrp(c))grp.push(c);}
+      b.disabled=full;if(full)b.checked=false;p.classList.toggle('full',full);
+      p.querySelector('.lm').innerHTML=!sd||!l?'':full?'ALREADY<br>REGISTERED'+(l>1?' '+n+'/'+l:''):l>1?n+'/'+l:'';
+    });
+    $('rfG').innerHTML=grp.map(function(c){return '<div class="fulln">⛔ <b>ALREADY REGISTERED</b> — '+fullMsg(sd,c)+'</div>';}).join('');
+    if(lost.length)fullDlg(sd,lost);
+  }
+  o.querySelector('#rf').addEventListener('click',function(ev){var l=ev.target.closest('label.full');if(l){ev.preventDefault();fullDlg($('rf').sd.value,[l.querySelector('[name=it]').value]);}});
   o.querySelector('[name=sd]').onchange=paint;paint();
   function fresh(){if(!adm)rpc('public').then(function(d){if(ADM||!$('rf'))return;D=d;if(!d.open){drawPublic();closedDlg();}else paint();}).catch(quiet);}
   fresh();
@@ -582,7 +601,7 @@ function regForm(r,adm){
     var p={name:f.name.value.toUpperCase(),school:f.school.value.toUpperCase(),sd:f.sd.value,phone:f.phone.value,items:[].map.call(f.querySelectorAll('[name=it]:checked'),function(x){return x.value;})};
     if(photo!==undefined)p.photo=photo;
     if(r)p.regNo=r.regNo;b.disabled=true;$('rfE').textContent='';
-    var done=function(x){$('rfE')&&($('rfE').textContent=x.message);b.disabled=false;fresh();};
+    var done=function(x){$('rfE')&&($('rfE').textContent=x.message.replace('ALREADY FULL FROM','ALREADY REGISTERED FROM'));b.disabled=false;fresh();};
     if(adm)return save(r?'editReg':'addReg',p).then(function(){if(r&&photo!==undefined)PH[r.regNo]=photo;closeDlg();return republish((r?r.items:[]).concat(p.items));}).then(function(){go('regs');}).catch(done);
     rpc('register',p).then(function(x){
       dialog('<div style="text-align:center"><h2 style="margin:0">REGISTRATION SUCCESSFUL 🎉</h2><p style="font-size:18px;margin:8px 0 0">'+esc(x.name)+'<br>YOUR REGISTER NUMBER</p><div class="big">'+esc(x.regNo)+'</div><p>'+x.items.map(function(c){return '<span class="tag">'+esc(iname(c))+'</span>';}).join('')+'</p></div><button class="go" id="okB">OK</button>',1);
