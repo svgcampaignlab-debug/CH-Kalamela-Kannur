@@ -750,7 +750,7 @@ P.regs=function(v){
 function cardHTML(r){var s=D.settings;return '<div class="pcard"><span class="no">'+esc(r.regNo)+'</span><div class="bn"><img src="'+logo()+'" alt=""><div><b>'+esc(titleY())+'</b><small>'+esc(s.org)+' · Admit Card</small></div></div><div class="bd"><div class="nm">'+(PH[r.regNo]?face(r.regNo,r.name,'cd'):'')+esc(r.name)+'</div><div class="kv"><span>School</span><b>'+esc(r.school)+'</b></div><div class="kv"><span>Sub District</span><b>'+esc(r.sd)+'</b></div><div class="kv"><span>Venue</span><b>'+esc(s.venue||'-')+'</b></div><div class="kv"><span>Date</span><b>'+esc(dmy(s.date)||'-')+'</b></div><div class="its">'+r.items.map(function(c){return '<span>'+esc(c+' '+iname(c))+'</span>';}).join('')+'</div></div><div class="fo"><span>Convener: '+esc(s.convener||'-')+'</span><span>'+esc(s.org)+'</span></div></div>';}
 /* ---- Excel / PDF upload ---- */
 function lib(n){
-  var U={xlsx:['XLSX','https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'],jspdf:['jspdf','https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'],pdf:['pdfjsLib','https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js']}[n];
+  var U={xlsx:['XLSX','https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'],zip:['JSZip','https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js'],jspdf:['jspdf','https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'],pdf:['pdfjsLib','https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js']}[n];
   if(window[U[0]])return Promise.resolve();
   return new Promise(function(ok,no){var s=document.createElement('script');s.src=U[1];s.onload=function(){if(n==='pdf')pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';ok();};s.onerror=function(){no(new Error('ഇന്റർനെറ്റ് ബന്ധം പരിശോധിക്കുക'));};document.head.appendChild(s);});
 }
@@ -894,7 +894,9 @@ function posterCanvas(list){
     rooms.forEach(function(r){r.rows.forEach(function(o){var t=iname(o.code);o._f=fitFont(x0,t,NW,31,25,'800');o._l=x0.measureText(t).width>NW?wrap2(x0,t,NW):[t];o._h=o._l.length>1?136:101;});r.h=58+12+r.rows.reduce(function(a,o){return a+o._h;},0)+8;});
     var y=526,pos=[],i;
     for(i=0;i<rooms.length;i+=2){var a=rooms[i],b=rooms[i+1],h=Math.max(a.h,b?b.h:0);if(b)pos.push([a,47,y,h],[b,527,y,h]);else pos.push([a,(W-CW)/2,y,h]);y+=h+30;}
-    var H=Math.max(1536,y+110),c=document.createElement('canvas');c.width=W*S;c.height=H*S;var x=c.getContext('2d');x.scale(S,S);
+    var one=list.length===1,big=null;
+    if(one){var o1=list[0],BW=760,nm=iname(o1.code),fs=fitFont(x0,nm,BW-70,64,40,'800'),ln=x0.measureText(nm).width>BW-70?wrap2(x0,nm,BW-70):[nm];big={o:o1,X:(W-BW)/2,Y:540,W:BW,fs:fs,ln:ln,H:80+44+64+46+ln.length*(fs+16)+44};pos=[];y=big.Y+big.H+40;}
+    var H=one?y+130:Math.max(1536,y+110),c=document.createElement('canvas');c.width=W*S;c.height=H*S;var x=c.getContext('2d');x.scale(S,S);
     /* background */
     x.fillStyle='#fdf6e6';x.fillRect(0,0,W,H);var g=x.createRadialGradient(512,330,40,512,330,720);g.addColorStop(0,'#fffdf7');g.addColorStop(1,'rgba(253,246,230,0)');x.fillStyle=g;x.fillRect(0,0,W,H);
     /* top line: district · year */
@@ -928,6 +930,18 @@ function posterCanvas(list){
         ry+=o._h;if(k<r.rows.length-1){x.strokeStyle='#e4daef';x.lineWidth=1.5;x.beginPath();x.moveTo(X+16,ry);x.lineTo(X+CW-16,ry);x.stroke();}
       });
     });
+    /* single item : one big card */
+    if(big){var X=big.X,Y=big.Y,BW=big.W,o=big.o;
+      x.save();x.shadowColor='rgba(59,29,122,.16)';x.shadowBlur=20;x.shadowOffsetY=8;rr(x,X,Y,BW,big.H,28);x.fillStyle='#fffdf7';x.fill();x.restore();
+      x.save();rr(x,X,Y,BW,big.H,28);x.clip();var bg=x.createLinearGradient(X,0,X+BW,0);bg.addColorStop(0,'#8e24c4');bg.addColorStop(1,'#2563eb');x.fillStyle=bg;x.fillRect(X,Y,BW,80);x.restore();
+      rr(x,X+1,Y+1,BW-2,big.H-2,27);x.strokeStyle='#4b3a8f';x.lineWidth=2.5;x.stroke();
+      x.textAlign='center';var rn=String(o.stage||'വേദി').toUpperCase();fitFont(x,rn,BW-40,54,24,'800');x.fillStyle='#fff';x.fillText(rn,W/2,Y+60);
+      var tt=t12(o.time)||'—',dd=dmy(o.date)||'—';x.font='800 46px '+PF;var tw1=x.measureText(tt).width,dw=250,tot=tw1+50+dw,sx=(W-tot)/2,ry=Y+80+44;
+      x.textAlign='left';x.fillStyle='#7e22ce';x.fillText(tt,sx,ry+46);x.strokeStyle='#3b2a52';x.lineWidth=2;x.beginPath();x.moveTo(sx+tw1+25,ry+6);x.lineTo(sx+tw1+25,ry+58);x.stroke();
+      rr(x,sx+tw1+50,ry+4,dw,56,28);x.fillStyle='#fbe8b4';x.fill();x.textAlign='center';x.font='600 33px '+PF;x.fillStyle='#3b2a14';x.fillText(dd,sx+tw1+50+dw/2,ry+44);
+      x.strokeStyle='#e4daef';x.lineWidth=2;x.beginPath();x.moveTo(X+30,ry+88);x.lineTo(X+BW-30,ry+88);x.stroke();
+      x.fillStyle='#1d1550';x.font='800 '+big.fs+'px '+PF;big.ln.forEach(function(l,j){x.fillText(l,W/2,ry+88+30+big.fs+j*(big.fs+16));});
+    }
     /* bottom wave */
     x.beginPath();x.moveTo(0,H-92);x.bezierCurveTo(300,H-150,640,H-40,W,H-118);x.lineTo(W,H);x.lineTo(0,H);x.closePath();x.fillStyle='rgba(167,139,250,.45)';x.fill();
     var wg=x.createLinearGradient(0,0,W,0);wg.addColorStop(0,'#6d28d9');wg.addColorStop(.6,'#7c3aed');wg.addColorStop(1,'#2563eb');
@@ -935,32 +949,50 @@ function posterCanvas(list){
     return c;
   });
 }
-function posterXlsx(list){
+function posterXlsx(list,each){if(each)return posterXlsxEach(list);
   var hd=posterHead(list),aoa=[[hd.top],[D.settings.title],[hd.pill],[],['ROOM / വേദി','TIME','DATE','CODE','ITEM']],m=[];
   posterRooms(list).forEach(function(r){aoa.push([r.name.toUpperCase(),'','','','']);m.push(aoa.length-1);r.rows.forEach(function(o){aoa.push(['',t12(o.time),dmy(o.date),o.code,iname(o.code)]);});aoa.push([]);});
   lib('xlsx').then(function(){var ws=XLSX.utils.aoa_to_sheet(aoa),wb=XLSX.utils.book_new();ws['!merges']=[0,1,2].map(function(r){return {s:{r:r,c:0},e:{r:r,c:4}};}).concat(m.map(function(r){return {s:{r:r,c:0},e:{r:r,c:4}};}));ws['!cols']=[{wch:16},{wch:11},{wch:13},{wch:7},{wch:34}];XLSX.utils.book_append_sheet(wb,ws,'Order of Item');XLSX.writeFile(wb,'order-of-item.xlsx');toast('Excel downloaded ✓');},function(e){toast(e.message,1);});
 }
+function posterXlsxEach(list){
+  var hd=posterHead(list);
+  lib('xlsx').then(function(){var wb=XLSX.utils.book_new(),seen={};list.forEach(function(o){
+    var h1=posterHead([o]),aoa=[[h1.top],[D.settings.title],[h1.pill],[],['ROOM / വേദി',String(o.stage||'').toUpperCase()],['TIME',t12(o.time)],['DATE',dmy(o.date)],['CODE',o.code],['ITEM',iname(o.code)]],ws=XLSX.utils.aoa_to_sheet(aoa);
+    ws['!merges']=[0,1,2].map(function(r){return {s:{r:r,c:0},e:{r:r,c:1}};});ws['!cols']=[{wch:16},{wch:40}];
+    var n=(o.code+' '+(o.stage||'')).replace(/[\\\/?*\[\]:]/g,'').slice(0,28);seen[n]=(seen[n]||0)+1;if(seen[n]>1)n=n.slice(0,25)+' '+seen[n];XLSX.utils.book_append_sheet(wb,ws,n);});
+    XLSX.writeFile(wb,'order-of-item-each.xlsx');toast('Excel downloaded ✓');},function(e){toast(e.message,1);});
+}
 function dlBlob(b,n){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1500);}
 P.order=function(v){
   var ed=null;
-  v.innerHTML='<div class="card"><div class="gr"><label class="f">Date<input type="date" id="oD" value="'+(/^\d{4}-/.test(D.settings.date)?D.settings.date:'')+'"></label><label class="f">Time<input type="time" id="oT"></label><label class="f">Stage / വേദി<input id="oS" list="oSL" placeholder="വേദി 1"><datalist id="oSL">'+Array.from(new Set(D.order.map(function(o){return o.stage;}))).map(function(s){return '<option value="'+esc(s)+'">';}).join('')+'</datalist></label><label class="f">Event<select id="oE"><option value="">Select event</option>'+iopts()+'</select></label></div><button class="btn" id="ad">Add to order</button></div><div class="card"><label class="f">View / Print Order By<select id="oM"><option value="time">Time-wise</option><option value="stage">Stage-wise</option></select></label><div id="lst" class="tw"></div></div><div class="card"><h3>Order of Item — Poster</h3><div class="br2"><label class="f" id="pDw" style="margin:0;min-width:180px">Date<select id="pDs"></select></label><button class="btn gold" id="pI">🖼 Image</button><button class="btn" id="pP">📄 PDF</button><button class="btn sec2" id="pX">📊 Excel</button></div><div id="pv" style="max-width:540px;margin-top:12px"></div></div><div id="h"></div>';
+  v.innerHTML='<div class="card"><div class="gr"><label class="f">Date<input type="date" id="oD" value="'+(/^\d{4}-/.test(D.settings.date)?D.settings.date:'')+'"></label><label class="f">Time<input type="time" id="oT"></label><label class="f">Stage / വേദി<input id="oS" list="oSL" placeholder="വേദി 1"><datalist id="oSL">'+Array.from(new Set(D.order.map(function(o){return o.stage;}))).map(function(s){return '<option value="'+esc(s)+'">';}).join('')+'</datalist></label><label class="f">Event<select id="oE"><option value="">Select event</option>'+iopts()+'</select></label></div><button class="btn" id="ad">Add to order</button></div><div class="card"><label class="f">View / Print Order By<select id="oM"><option value="time">Time-wise</option><option value="stage">Stage-wise</option></select></label><div id="lst" class="tw"></div></div><div class="card"><h3>Order of Item — Poster</h3><div class="br2"><label class="f" style="margin:0;min-width:300px;flex:1">Poster<select id="pM"></select></label><label class="f" id="pDw" style="margin:0;min-width:180px">Date<select id="pDs"></select></label><button class="btn gold" id="pI">🖼 Image</button><button class="btn" id="pP">📄 PDF</button><button class="btn sec2" id="pX">📊 Excel</button></div><div class="note" id="pN" style="margin-top:10px"></div><div id="pv" style="max-width:540px;margin-top:12px"></div></div><div id="h"></div>';
   function list(){var l=ord();if($('oM').value==='stage')l.sort(function(a,b){return (a.date+'|'+a.stage).localeCompare(b.date+'|'+b.stage,undefined,{numeric:true});});return l;}
   function draw(){var l=list(),H=['Date','Time','Stage','Code','Event','Register Number'];
     $('lst').innerHTML=l.length?'<table class="tb"><thead><tr>'+H.slice(0,5).map(function(x){return '<th>'+x+'</th>';}).join('')+'<th></th></tr></thead><tbody>'+l.map(function(o){return '<tr><td>'+esc(dmy(o.date))+'</td><td>'+t12(o.time)+'</td><td>'+esc(o.stage)+'</td><td>'+esc(o.code)+'</td><td>'+esc(iname(o.code))+'</td><td style="white-space:nowrap"><button class="btn sm sec2" data-e="'+o.id+'">Edit</button> <button class="btn sm bad" data-d="'+o.id+'">×</button></td></tr>';}).join('')+'</tbody></table>':'ഐറ്റങ്ങൾ ചേർത്തിട്ടില്ല';
     if(l.length)out($('h'),'<div class="sheet">'+band('ORDER OF ITEM')+tbl(H,l.map(function(o){return [dmy(o.date),t12(o.time),o.stage,o.code,iname(o.code),entries(o.code).map(function(r){return r.regNo;}).join(', ')];}))+'</div>','order-of-item');else $('h').innerHTML='';poster();}
   var PC=null;
-  function plist(){var d=$('pDs').value;return D.order.filter(function(o){return !d||o.date===d;});}
+  function dates(){return Array.from(new Set(D.order.map(function(o){return o.date;}).filter(Boolean))).sort();}
+  function byDate(){var d=$('pDs').value;return ord().filter(function(o){return !d||o.date===d;});}
+  function sel(){var m=$('pM').value,l=byDate();if(m===''||m==='*')return l;return D.order.filter(function(o){return o.id===m;});}
   function poster(){
-    var ds=Array.from(new Set(D.order.map(function(o){return o.date;}).filter(Boolean))).sort(),cur=$('pDs').value;
+    var ds=dates(),cur=$('pDs').value,cm=$('pM').value;
     $('pDs').innerHTML='<option value="">All dates</option>'+ds.map(function(d){return '<option value="'+esc(d)+'"'+(d===cur?' selected':'')+'>'+esc(dmy(d))+'</option>';}).join('');$('pDw').classList.toggle('hidden',ds.length<2);
-    var l=plist();PC=null;if(!l.length){$('pv').innerHTML='<p>ഐറ്റങ്ങൾ ചേർത്താൽ പോസ്റ്റർ ഇവിടെ കാണാം.</p>';return;}
-    $('pv').innerHTML='<p>Preparing…</p>';posterCanvas(l).then(function(c){if(!$('pv'))return;PC=c;c.style.cssText='width:100%;height:auto;border-radius:10px;box-shadow:0 8px 24px #4b152433';$('pv').innerHTML='';$('pv').appendChild(c);});
+    var bl=byDate();$('pM').innerHTML='<option value="">എല്ലാ ഐറ്റങ്ങളും ഒന്നിച്ച് (ഒരു പോസ്റ്റർ)</option><option value="*">ഓരോ ഐറ്റവും വെവ്വേറെ — എല്ലാം ('+bl.length+')</option><optgroup label="ഒരു ഐറ്റം മാത്രം">'+bl.map(function(o){return '<option value="'+esc(o.id)+'">'+esc(o.code+' - '+iname(o.code)+' · '+(o.stage||'')+' · '+t12(o.time))+'</option>';}).join('')+'</optgroup>';
+    if([].some.call($('pM').options,function(x){return x.value===cm;}))$('pM').value=cm;
+    var l=sel(),each=$('pM').value==='*';PC=null;$('pN').textContent=each&&l.length?l.length+' പോസ്റ്ററുകൾ: Image → ZIP ഫയൽ, PDF → ഓരോ ഐറ്റവും ഓരോ പേജിൽ, Excel → ഓരോ ഐറ്റവും ഓരോ ഷീറ്റിൽ. (ആദ്യത്തേത് താഴെ കാണാം)':'';
+    if(!l.length){$('pv').innerHTML='<p>ഐറ്റങ്ങൾ ചേർത്താൽ പോസ്റ്റർ ഇവിടെ കാണാം.</p>';return;}
+    $('pv').innerHTML='<p>Preparing…</p>';posterCanvas(each?[l[0]]:l).then(function(c){if(!$('pv'))return;if(!each)PC=c;c.style.cssText='width:100%;height:auto;border-radius:10px;box-shadow:0 8px 24px #4b152433';$('pv').innerHTML='';$('pv').appendChild(c);});
   }
-  function need(cb){if(!plist().length)return toast('ആദ്യം ഐറ്റങ്ങൾ ചേർക്കുക',1);if(PC)return cb(PC);posterCanvas(plist()).then(cb);}
-  $('pDs').onchange=poster;
-  $('pI').onclick=function(){need(function(c){c.toBlob(function(b){dlBlob(b,'order-of-item.png');toast('Image downloaded ✓');},'image/png');});};
-  $('pP').onclick=function(){need(function(c){lib('jspdf').then(function(){var w=210,h=w*c.height/c.width,d=new jspdf.jsPDF({unit:'mm',format:[w,h],orientation:'portrait'});d.addImage(c.toDataURL('image/jpeg',.95),'JPEG',0,0,w,h);d.save('order-of-item.pdf');toast('PDF downloaded ✓');},function(){doPrint('<img src="'+c.toDataURL('image/png')+'" style="width:100%;display:block">',0,'0');});});};
-  $('pX').onclick=function(){if(!plist().length)return toast('ആദ്യം ഐറ്റങ്ങൾ ചേർക്കുക',1);posterXlsx(plist());};
+  function fname(o){return 'order-of-item-'+(o?o.code+'-'+String(o.stage||'').replace(/[^A-Za-z0-9]+/g,'-'):'all').replace(/-+$/,'');}
+  function canvases(cb){var l=sel();if(!l.length)return toast('ആദ്യം ഐറ്റങ്ങൾ ചേർക്കുക',1);
+    if($('pM').value!=='*'){var n=$('pM').value?fname(l[0]):fname();if(PC)return cb([PC],[n]);return posterCanvas(l).then(function(c){cb([c],[n]);});}
+    toast('Preparing '+l.length+' posters…');var out=[],p=Promise.resolve();l.forEach(function(o){p=p.then(function(){return posterCanvas([o]);}).then(function(c){out.push(c);});});p.then(function(){cb(out,l.map(fname));});}
+  $('pDs').onchange=$('pM').onchange=poster;
+  $('pI').onclick=function(){canvases(function(cs,ns){
+    if(cs.length===1)return cs[0].toBlob(function(b){dlBlob(b,ns[0]+'.png');toast('Image downloaded ✓');},'image/png');
+    lib('zip').then(function(){var z=new JSZip(),used={};cs.forEach(function(c,i){var n=ns[i];used[n]=(used[n]||0)+1;if(used[n]>1)n+='-'+used[n];z.file(n+'.png',c.toDataURL('image/png').split(',')[1],{base64:true});});return z.generateAsync({type:'blob'});}).then(function(b){dlBlob(b,'order-of-item-each.zip');toast(cs.length+' images downloaded (ZIP) ✓');},function(){cs.forEach(function(c,i){setTimeout(function(){c.toBlob(function(b){dlBlob(b,ns[i]+'.png');},'image/png');},i*400);});});});};
+  $('pP').onclick=function(){canvases(function(cs,ns){lib('jspdf').then(function(){var d=null;cs.forEach(function(c){var w=210,h=w*c.height/c.width;if(!d)d=new jspdf.jsPDF({unit:'mm',format:[w,h],orientation:'portrait'});else d.addPage([w,h],'portrait');d.addImage(c.toDataURL('image/jpeg',.95),'JPEG',0,0,w,h);});d.save((cs.length>1?'order-of-item-each':ns[0])+'.pdf');toast('PDF downloaded ✓');},function(){doPrint(cs.map(function(c){return '<img src="'+c.toDataURL('image/png')+'" style="width:100%;display:block;break-after:page">';}).join(''),0,'0');});});};
+  $('pX').onclick=function(){var l=sel();if(!l.length)return toast('ആദ്യം ഐറ്റങ്ങൾ ചേർക്കുക',1);posterXlsx(l,$('pM').value==='*');};
   $('oM').onchange=draw;
   $('ad').onclick=function(){var o={id:ed||'o'+Date.now(),date:$('oD').value,time:$('oT').value,stage:$('oS').value.trim(),code:$('oE').value};if(!o.date)return toast('Select date',1);if(!o.code)return toast('Select event',1);save('order',{order:D.order.filter(function(x){return x.id!==o.id;}).concat(o)},'Added to order ✓').then(function(){ed=null;$('ad').textContent='Add to order';$('oE').value='';draw();}).catch(quiet);};
   $('lst').onclick=function(e){var x=e.target.dataset;if(x.d)save('order',{order:D.order.filter(function(o){return o.id!==x.d;})},'Removed').then(draw).catch(quiet);if(x.e){var o=D.order.find(function(o){return o.id===x.e;});ed=o.id;$('oD').value=o.date;$('oT').value=o.time;$('oS').value=o.stage;$('oE').value=o.code;$('ad').textContent='Update';scrollTo(0,0);}};draw();
