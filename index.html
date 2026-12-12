@@ -480,6 +480,17 @@ button,input,select,textarea{font:inherit;letter-spacing:0}button{cursor:pointer
 .rul{background:#eefaf3;border-left:4px solid #16a34a;border-radius:8px;padding:9px 14px;font-size:14px;line-height:1.6;margin-top:8px}.ck2{display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-weight:700;font-size:15px;cursor:pointer}.ck2 input{width:20px;height:20px;flex:none;margin-top:2px;accent-color:#8e24c4}
 .lm2{display:block;font-size:12px;font-weight:600;color:#5b5478}.js th.cr{font-size:9px;line-height:1.25;font-weight:700}.pcard .ins{margin-top:8px;font-size:11.5px;color:#a1332a;font-weight:700}
 .js th.cr{font-size:10px;padding:4px 3px;vertical-align:middle}
+
+/* admit cards: same width for all, 4 per A4 page */
+.cs4+.cs4{margin-top:18px}
+.pcard{display:flex;flex-direction:column}.pcard .bd{flex:1}
+.pcard .bn{padding-right:118px}
+.pcard .no{top:10px;font-size:25px;line-height:1.2;padding:5px 16px;border-radius:24px;box-shadow:0 2px 0 #4b152455;letter-spacing:.5px}
+.pcard .no small{display:block;font-size:9px;font-weight:700;line-height:1;text-align:center;letter-spacing:1px;opacity:.85}
+.pcard .ins{margin-top:10px}
+@media print{.cs4{display:grid!important;grid-template-columns:1fr 1fr!important;grid-auto-rows:134mm;gap:5mm!important;break-after:page;margin:0!important}.cs4:last-child{break-after:auto}.cs4 .pcard{height:134mm;font-size:12px}.cs4 .pcard .nm{font-size:18px}.cs4 .pcard .no{font-size:23px}}
+@media print{.cs4 .pcard{font-size:14px}.cs4 .pcard .nm{font-size:22px;margin:2px 0 6px}.cs4 .kv{padding:7px 0}.cs4 .pcard .bn b{font-size:20px}.cs4 .pcard .bn img{width:50px}.cs4 .pcard .its span{font-size:13.5px;padding:3px 11px;margin-top:7px}.cs4 .pcard .ins{font-size:12.5px;margin-top:14px}.cs4 .pcard .no{font-size:27px}.cs4 .pcard .fo{font-size:12px;padding:10px 15px}}
+@media print{.cs4 .pcard .bn{padding:9px 104px 9px 12px}.cs4 .pcard .bn b{font-size:17px;white-space:nowrap}.cs4 .pcard .bn small{white-space:nowrap}.cs4 .pcard .no{font-size:24px;padding:4px 13px}.cs4 .kv{padding:5px 0}.cs4 .pcard .nm{font-size:21px}.cs4 .pcard .its span{font-size:12.5px;padding:2px 10px;margin-top:5px}.cs4 .pcard .ins{margin-top:10px}.cs4 .pcard .bd{overflow:hidden}}
 </style><style id="pageCss"></style></head><body>
 <div id="root"></div><div id="printArea"></div><div id="toast" class="hidden" role="status"></div>
 <script>/* ========== helpers ========== */
@@ -789,7 +800,7 @@ P.regs=function(v){
   var H=['Sl','Reg No','Name','School','Sub District','Phone','Items'];function data(){return rows.map(function(r,i){return [i+1,r.regNo,r.name,r.school,r.sd,r.phone,names(r).join(', ')];});}
   $('pr').onclick=function(){doPrint('<div class="sheet">'+band('REGISTRATION LIST',$('fI').value)+tbl(H,data())+'</div>',1);};$('xl').onclick=function(){xlsx('registration-list',[H].concat(data()));};draw();
 };
-function cardHTML(r){var s=D.settings;return '<div class="pcard"><span class="no">'+esc(r.regNo)+'</span><div class="bn"><img src="'+logo()+'" alt=""><div><b>'+esc(titleY())+'</b><small>'+esc(s.org)+' · Admit Card</small></div></div><div class="bd"><div class="nm">'+(PH[r.regNo]?face(r.regNo,r.name,'cd'):'')+esc(r.name)+'</div><div class="kv"><span>School</span><b>'+esc(r.school)+'</b></div><div class="kv"><span>Sub District</span><b>'+esc(r.sd)+'</b></div><div class="kv"><span>Venue</span><b>'+esc(s.venue||'-')+'</b></div><div class="kv"><span>Date</span><b>'+esc(dmy(s.date)||'-')+'</b></div><div class="its">'+r.items.map(function(c){return '<span>'+esc(c+' '+iname(c))+'</span>';}).join('')+'</div></div>'+(r.items.some(phoneRule)?'<div class="ins">രചനാമത്സരങ്ങൾക്ക് ഹാളിൽ കയറുമ്പോൾ മൊബൈൽ ഫോൺ സ്റ്റേജ് മാനേജറെ ഏൽപ്പിക്കണം.</div>':'')+'</div><div class="fo"><span>Convener: '+esc(s.convener||'-')+'</span><span>'+esc(s.org)+'</span></div></div>';}
+function cardHTML(r){var s=D.settings;return '<div class="pcard"><span class="no"><small>REG NO</small>'+esc(r.regNo)+'</span><div class="bn"><img src="'+logo()+'" alt=""><div><b>'+esc(titleY())+'</b><small>'+esc(s.org)+' · Admit Card</small></div></div><div class="bd"><div class="nm">'+(PH[r.regNo]?face(r.regNo,r.name,'cd'):'')+esc(r.name)+'</div><div class="kv"><span>School</span><b>'+esc(r.school)+'</b></div><div class="kv"><span>Sub District</span><b>'+esc(r.sd)+'</b></div><div class="kv"><span>Venue</span><b>'+esc(s.venue||'-')+'</b></div><div class="kv"><span>Date</span><b>'+esc(dmy(s.date)||'-')+'</b></div><div class="its">'+r.items.map(function(c){return '<span>'+esc(c+' '+iname(c))+'</span>';}).join('')+'</div>'+(r.items.some(phoneRule)?'<div class="ins">രചനാമത്സരങ്ങൾക്ക് ഹാളിൽ കയറുമ്പോൾ മൊബൈൽ ഫോൺ സ്റ്റേജ് മാനേജറെ ഏൽപ്പിക്കണം.</div>':'')+'</div><div class="fo"><span>Convener: '+esc(s.convener||'-')+'</span><span>'+esc(s.org)+'</span></div></div>';}
 /* ---- Excel / PDF upload ---- */
 function lib(n){
   var U={xlsx:['XLSX','https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'],zip:['JSZip','https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js'],jspdf:['jspdf','https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'],pdf:['pdfjsLib','https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js']}[n];
@@ -875,7 +886,7 @@ function importDlg(){
 }
 P.cards=function(v){
   v.innerHTML='<div class="card"><div class="gr"><label class="f">Reg No<input id="fN" inputmode="numeric"></label><label class="f">Item<select id="fI">'+iopts(1)+'</select></label><label class="f">Sub District<select id="fS">'+sdopts()+'</select></label></div></div><div id="h"></div>';
-  function draw(){var n=$('fN').value.trim(),c=$('fI').value,s=$('fS').value,l=D.regs.filter(function(r){return (!n||r.regNo===n)&&(!c||r.items.indexOf(c)>=0)&&(!s||r.sd===s);});if(!l.length)return $('h').innerHTML='<div class="card">No registrations found</div>';out($('h'),'<div class="cs">'+l.map(cardHTML).join('')+'</div>','admit-cards',{aoa:[['Reg No','Name','School','Sub District','Items']].concat(l.map(function(r){return [r.regNo,r.name,r.school,r.sd,r.items.map(iname).join(', ')];}))});}
+  function draw(){var n=$('fN').value.trim(),c=$('fI').value,s=$('fS').value,l=D.regs.filter(function(r){return (!n||r.regNo===n)&&(!c||r.items.indexOf(c)>=0)&&(!s||r.sd===s);});if(!l.length)return $('h').innerHTML='<div class="card">No registrations found</div>';var pg4='';for(var i=0;i<l.length;i+=4)pg4+='<div class="cs cs4">'+l.slice(i,i+4).map(cardHTML).join('')+'</div>';out($('h'),pg4,'admit-cards',{aoa:[['Reg No','Name','School','Sub District','Items']].concat(l.map(function(r){return [r.regNo,r.name,r.school,r.sd,r.items.map(iname).join(', ')];}))});}
   $('fN').oninput=$('fI').onchange=$('fS').onchange=draw;draw();photos(D.photos.slice(),function(){if($('fN')&&D.photos.length)draw();});
 };
 P.call=function(v){picker(v,function(c,h){out(h,'<div class="sheet">'+band('CALL SHEET',c)+tbl(['Sl No','Reg No','Code Number','Signature'],entries(c).map(function(r,i){return [i+1,r.regNo,'','']; }),'tall')+'</div>','call-list-'+c);});};
