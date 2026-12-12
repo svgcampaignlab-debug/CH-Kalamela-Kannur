@@ -585,9 +585,28 @@ function winCanvas(f){
     x.fillStyle='#080365';x.fillRect(309,627,473,66);x.textAlign='center';x.textBaseline='middle';var it=f.code?iname(f.code):'';fitFont(x,it,440,40,20,'800');x.fillStyle='#fff';x.fillText(it,545,662);
     /* photo frame */
     if(ph){var X=WPH[0],Y=WPH[1],W=WPH[2],H=WPH[3],k=Math.max(W/ph.width,H/ph.height);x.save();rr(x,X,Y,W,H,WPH[4]);x.clip();x.drawImage(ph,X+(W-ph.width*k)/2,Y+(H-ph.height*k)/2,ph.width*k,ph.height*k);x.restore();rr(x,X,Y,W,H,WPH[4]);x.strokeStyle='#fff';x.lineWidth=4;x.stroke();}
+    /* position / grade : 3D ribbon + medal */
+    if(f.pos){
+      var P=f.pos,rk=/^FIRST/.test(P)?1:/^SECOND/.test(P)?2:/^THIRD/.test(P)?3:0,pal=rk?['#e11d48','#9f1239','#6b0a24']:['#7c3aed','#4c1d95','#2e1065'];
+      x.textBaseline='middle';x.textAlign='center';var fs=fitFont(x,P,470,36,22,'800'),tw2=x.measureText(P).width,RW=Math.max(260,tw2+80),RH=58,RX=531-RW/2,RY=970;
+      /* folded tails */
+      [[RX-38,RX+8,-1],[RX+RW+38,RX+RW-8,1]].forEach(function(s){x.beginPath();x.moveTo(s[1],RY+14);x.lineTo(s[0],RY+14);x.lineTo(s[0]+s[2]*-14,RY+14+RH/2);x.lineTo(s[0],RY+14+RH);x.lineTo(s[1],RY+14+RH);x.closePath();x.fillStyle=pal[1];x.fill();
+        x.beginPath();x.moveTo(s[1],RY+RH);x.lineTo(s[1],RY+RH+14);x.lineTo(s[1]+s[2]*-16,RY+RH);x.closePath();x.fillStyle=pal[2];x.fill();});
+      x.save();x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=14;x.shadowOffsetY=6;var rg=x.createLinearGradient(0,RY,0,RY+RH);rg.addColorStop(0,pal[0]);rg.addColorStop(1,pal[1]);rr(x,RX,RY,RW,RH,10);x.fillStyle=rg;x.fill();x.restore();
+      var sh=x.createLinearGradient(0,RY,0,RY+RH/2);sh.addColorStop(0,'rgba(255,255,255,.35)');sh.addColorStop(1,'rgba(255,255,255,0)');rr(x,RX+3,RY+3,RW-6,RH/2,8);x.fillStyle=sh;x.fill();
+      x.setLineDash([5,4]);rr(x,RX+6,RY+6,RW-12,RH-12,7);x.strokeStyle='rgba(255,226,140,.8)';x.lineWidth=1.5;x.stroke();x.setLineDash([]);
+      x.font='800 '+fs+'px '+PF;var cy=RY+RH/2+2;for(var d=5;d>0;d--){x.fillStyle=pal[2];x.fillText(P,531+d*.6,cy+d);}
+      var tg=x.createLinearGradient(0,cy-fs/2,0,cy+fs/2);tg.addColorStop(0,'#fff6c9');tg.addColorStop(.5,'#ffd34d');tg.addColorStop(1,'#f59e0b');x.fillStyle=tg;x.fillText(P,531,cy);
+      if(rk){var mc=[['#fff3b0','#f5b700','#a86b00'],['#ffffff','#c9d1dc','#7b8796'],['#ffd9b8','#e08a4a','#8a4513']][rk-1],MX=WPH[0]+WPH[2]-8,MY=WPH[1]+14,R=46;
+        x.fillStyle=pal[0];x.beginPath();x.moveTo(MX-24,MY+20);x.lineTo(MX-34,MY+82);x.lineTo(MX-14,MY+70);x.lineTo(MX-4,MY+88);x.lineTo(MX+4,MY+28);x.fill();x.fillStyle=pal[1];x.beginPath();x.moveTo(MX+24,MY+20);x.lineTo(MX+34,MY+82);x.lineTo(MX+14,MY+70);x.lineTo(MX+4,MY+88);x.lineTo(MX-4,MY+28);x.fill();
+        x.save();x.shadowColor='rgba(0,0,0,.4)';x.shadowBlur=12;x.shadowOffsetY=5;var mg=x.createRadialGradient(MX-14,MY-16,6,MX,MY,R);mg.addColorStop(0,mc[0]);mg.addColorStop(.6,mc[1]);mg.addColorStop(1,mc[2]);x.beginPath();x.arc(MX,MY,R,0,7);x.fillStyle=mg;x.fill();x.restore();
+        x.beginPath();x.arc(MX,MY,R-8,0,7);x.strokeStyle='rgba(255,255,255,.7)';x.lineWidth=2;x.stroke();
+        x.font='800 46px '+PF;x.fillStyle=mc[2];x.fillText(String(rk),MX+2,MY+5);x.fillStyle='#fff';x.fillText(String(rk),MX,MY+3);}
+      x.textBaseline='alphabetic';
+    }
     /* name, school, sub district */
     function line(s,y,col,big,min){if(!s)return y;x.font='800 '+big+'px '+PF;var sz=fitFont(x,s,640,big,min,'800'),ls=x.measureText(s).width>640?wrap2(x,s,640):[s];ls.forEach(function(l,j){var yy=y+j*(sz+6);x.lineJoin='round';x.lineWidth=6;x.strokeStyle='rgba(255,255,255,.92)';x.strokeText(l,531,yy);x.fillStyle=col;x.fillText(l,531,yy);});return y+(ls.length-1)*(sz+6);}
-    x.textBaseline='alphabetic';var y=line(f.name,1068,'#0b0b5c',33,20);y=line(f.school,y+44,'#e3001b',29,18);line(sdLine(f.sd),y+44,'#1d8f2c',27,18);
+    x.textBaseline='alphabetic';var y=line(f.name,f.pos?1092:1068,'#0b0b5c',33,20);y=line(f.school,y+44,'#e3001b',29,18);line(sdLine(f.sd),y+44,'#1d8f2c',27,18);
     return c;
   });
 }
@@ -610,10 +629,12 @@ function cropper(src,cb){
   cv.onpointerup=cv.onpointercancel=function(ev){delete pts[ev.pointerId];pd=0;cv.style.cursor='grab';};
   e.onclick=function(ev){var b=ev.target.closest('[data-c]');if(!b)return;if(b.dataset.c==='1')cb(cv.toDataURL('image/jpeg',.92));e.remove();};
 }
+var POS_OPT=['FIRST WITH A GRADE','SECOND WITH A GRADE','THIRD WITH A GRADE','FIRST WITH B GRADE','SECOND WITH B GRADE','THIRD WITH B GRADE','FIRST WITH C GRADE','SECOND WITH C GRADE','THIRD WITH C GRADE','FIRST','SECOND','THIRD','A GRADE','B GRADE','C GRADE'];
+function posText(rank,g){var w=['','FIRST','SECOND','THIRD'][rank]||'';return w&&g?w+' WITH '+g+' GRADE':w||(g?g+' GRADE':'');}
 function winPoster(pre){
-  pre=pre||{};var f={code:pre.code||'',name:pre.name||'',school:pre.school||'',sd:pre.sd||'',photo:'',regNo:pre.regNo||''},tm;
+  pre=pre||{};var f={code:pre.code||'',name:pre.name||'',school:pre.school||'',sd:pre.sd||'',photo:'',regNo:pre.regNo||'',pos:posText(pre.rank,pre.grade)},tm;
   var o=document.createElement('div');o.className='ov';o.id='wpo';o.style.zIndex=100000;
-  o.innerHTML='<div class="dlg wpd" role="dialog" aria-modal="true"><button class="x" aria-label="Close">✕</button><h2>🏆 വിജയികളുടെ പോസ്റ്റർ</h2><div class="wpg"><div><label class="f">മത്സര ഇനം<select id="wpI"><option value="">തിരഞ്ഞെടുക്കുക</option>'+['stage','rachana'].map(function(c){return '<optgroup label="'+CAT[c]+'">'+D.items.filter(function(i){return i.cat===c;}).map(function(i){return '<option value="'+esc(i.code)+'">'+esc(i.name)+(D.published[i.code]?' ✓':'')+'</option>';}).join('')+'</optgroup>';}).join('')+'</select></label><label class="f" id="wpWw">റിസൾട്ടിൽ നിന്ന് വിജയിയെ തിരഞ്ഞെടുക്കുക<select id="wpW"></select></label><label class="f">പേര്<input id="wpN" class="cap" maxlength="120" autocapitalize="characters"></label><label class="f">സ്കൂൾ<input id="wpS" class="cap" maxlength="140" autocapitalize="characters"></label><label class="f">ഉപജില്ല<input id="wpD" class="cap" list="wpDL" maxlength="80" autocapitalize="characters"><datalist id="wpDL">'+D.settings.subs.map(function(s){return '<option value="'+esc(s)+'">';}).join('')+'</datalist></label><div class="br2"><label class="pill-btn" style="cursor:pointer">📷 ഫോട്ടോ അപ്‌ലോഡ് / ക്രോപ്പ്<input type="file" accept="image/*" id="wpF" class="vh"></label><button type="button" class="pill-btn hidden" id="wpR">✂ വീണ്ടും ക്രോപ്പ്</button><button type="button" class="pill-btn hidden" id="wpX">ഫോട്ടോ നീക്കുക</button></div><p class="wpn" id="wpP"></p><button class="go" id="wpG" type="button">⬇ പോസ്റ്റർ ഡൗൺലോഡ് ചെയ്യുക</button></div><div class="wpv" id="wpV"><p>Preparing…</p></div></div></div>';
+  o.innerHTML='<div class="dlg wpd" role="dialog" aria-modal="true"><button class="x" aria-label="Close">✕</button><h2>🏆 വിജയികളുടെ പോസ്റ്റർ</h2><div class="wpg"><div><label class="f">മത്സര ഇനം<select id="wpI"><option value="">തിരഞ്ഞെടുക്കുക</option>'+['stage','rachana'].map(function(c){return '<optgroup label="'+CAT[c]+'">'+D.items.filter(function(i){return i.cat===c;}).map(function(i){return '<option value="'+esc(i.code)+'">'+esc(i.name)+(D.published[i.code]?' ✓':'')+'</option>';}).join('')+'</optgroup>';}).join('')+'</select></label><label class="f" id="wpWw">റിസൾട്ടിൽ നിന്ന് വിജയിയെ തിരഞ്ഞെടുക്കുക<select id="wpW"></select></label><label class="f">സ്ഥാനം / ഗ്രേഡ് (POSITION / GRADE)<select id="wpPo"><option value="">— ഇല്ല —</option>'+POS_OPT.map(function(p){return '<option>'+p+'</option>';}).join('')+'</select></label><label class="f">പേര്<input id="wpN" class="cap" maxlength="120" autocapitalize="characters"></label><label class="f">സ്കൂൾ<input id="wpS" class="cap" maxlength="140" autocapitalize="characters"></label><label class="f">ഉപജില്ല<input id="wpD" class="cap" list="wpDL" maxlength="80" autocapitalize="characters"><datalist id="wpDL">'+D.settings.subs.map(function(s){return '<option value="'+esc(s)+'">';}).join('')+'</datalist></label><div class="br2"><label class="pill-btn" style="cursor:pointer">📷 ഫോട്ടോ അപ്‌ലോഡ് / ക്രോപ്പ്<input type="file" accept="image/*" id="wpF" class="vh"></label><button type="button" class="pill-btn hidden" id="wpR">✂ വീണ്ടും ക്രോപ്പ്</button><button type="button" class="pill-btn hidden" id="wpX">ഫോട്ടോ നീക്കുക</button></div><p class="wpn" id="wpP"></p><button class="go" id="wpG" type="button">⬇ പോസ്റ്റർ ഡൗൺലോഡ് ചെയ്യുക</button></div><div class="wpv" id="wpV"><p>Preparing…</p></div></div></div>';
   document.body.appendChild(o);
   var q=function(s){return o.querySelector(s);},raw='';
   function close(){o.remove();}
@@ -623,13 +644,14 @@ function winPoster(pre){
   function fillW(){var l=wins();q('#wpWw').classList.toggle('hidden',!l.length);q('#wpW').innerHTML='<option value="">— സ്വയം ടൈപ്പ് ചെയ്യുക —</option>'+l.map(function(r,i){return '<option value="'+i+'"'+(r.regNo===f.regNo?' selected':'')+'>'+['','🥇','🥈','🥉'][r.rank]+' '+esc((r.members||[r.name]).join(', '))+' · '+esc(r.sd)+'</option>';}).join('');}
   function photoState(){q('#wpX').classList.toggle('hidden',!f.photo);q('#wpR').classList.toggle('hidden',!raw);q('#wpP').textContent=f.photo?'':'ഫോട്ടോ ഇല്ല — അപ്‌ലോഡ് ചെയ്യാം (നിർബന്ധമില്ല)';}
   function render(){clearTimeout(tm);tm=setTimeout(function(){winCanvas(f).then(function(c){if(!document.body.contains(o))return;c.style.cssText='width:100%;height:auto;border-radius:12px;box-shadow:0 10px 30px #1d155044';var v=q('#wpV');v.innerHTML='';v.appendChild(c);o._c=c;});},120);}
-  function sync(){q('#wpI').value=f.code;q('#wpN').value=f.name;q('#wpS').value=f.school;q('#wpD').value=f.sd;photoState();render();}
+  function sync(){q('#wpPo').value=f.pos;q('#wpI').value=f.code;q('#wpN').value=f.name;q('#wpS').value=f.school;q('#wpD').value=f.sd;photoState();render();}
   function usePhoto(n){f.photo='';raw='';if(!n){sync();return;}photos([n],function(){if(f.regNo!==n)return;f.photo=PH[n]||'';raw=f.photo;sync();});}
   q('#wpI').onchange=function(){f.code=q('#wpI').value;fillW();var l=wins();if(l.length&&!l.some(function(r){return r.regNo===f.regNo;})){q('#wpW').value='0';q('#wpW').onchange();}else render();};
-  q('#wpW').onchange=function(){var r=wins()[q('#wpW').value];if(!r){f.regNo='';return render();}f.regNo=r.regNo;f.name=(r.members||[r.name]).join(', ');f.school=r.school;f.sd=r.sd;sync();usePhoto(r.regNo);};
+  q('#wpW').onchange=function(){var r=wins()[q('#wpW').value];if(!r){f.regNo='';f.pos='';q('#wpPo').value='';return render();}f.regNo=r.regNo;f.pos=posText(r.rank,r.grade);f.name=(r.members||[r.name]).join(', ');f.school=r.school;f.sd=r.sd;sync();usePhoto(r.regNo);};
   ['N','S','D'].forEach(function(k){q('#wp'+k).addEventListener('input',function(){f[{N:'name',S:'school',D:'sd'}[k]]=this.value.toUpperCase();render();});});
   q('#wpF').onchange=function(){var fl=q('#wpF').files[0];if(!fl)return;var rd=new FileReader();rd.onload=function(){raw=rd.result;cropper(raw,function(u){f.photo=u;photoState();render();});};rd.readAsDataURL(fl);q('#wpF').value='';};
   q('#wpR').onclick=function(){cropper(raw,function(u){f.photo=u;photoState();render();});};
+  q('#wpPo').onchange=function(){f.pos=q('#wpPo').value;render();};
   q('#wpX').onclick=function(){f.photo='';raw='';photoState();render();};
   q('#wpG').onclick=function(){if(!f.code)return toast('മത്സര ഇനം തിരഞ്ഞെടുക്കുക',1);if(!f.name)return toast('പേര് നൽകുക',1);winCanvas(f).then(function(c){c.toBlob(function(b){dlBlob(b,('winner-'+f.code+'-'+f.name).replace(/[^A-Za-z0-9ഀ-ൿ]+/g,'-').slice(0,60)+'.png');toast('പോസ്റ്റർ ഡൗൺലോഡ് ചെയ്തു ✓');},'image/png');});};
   fillW();sync();if(f.regNo)usePhoto(f.regNo);
@@ -811,7 +833,7 @@ function openLive(){
   w.onclick=function(e){
     if(e.target.classList.contains('rl-sheet-bd'))return e.target.classList.remove('show');
     var b=e.target.closest('button');if(!b)return;var x=b.dataset;
-    if(x.wp){var pr=(D.published[x.wc]||{rows:[]}).rows.find(function(r){return r.regNo===x.wp;})||{};return winPoster({code:x.wc,regNo:x.wp,name:(pr.members||[pr.name||'']).join(', '),school:pr.school,sd:pr.sd});}
+    if(x.wp){var pr=(D.published[x.wc]||{rows:[]}).rows.find(function(r){return r.regNo===x.wp;})||{};return winPoster({code:x.wc,regNo:x.wp,rank:pr.rank,grade:pr.grade,name:(pr.members||[pr.name||'']).join(', '),school:pr.school,sd:pr.sd});}
     if(x.o)sheet(x.o);else if(x.i){st.i=+x.i;board();}else if(x.f){st.f=x.f;list();}
     else if(x.a==='x')close();else if(x.a==='cs')q('.rl-sheet-bd').classList.remove('show');
     else if(x.a==='full'){q('.rl-full').classList.toggle('open');}
