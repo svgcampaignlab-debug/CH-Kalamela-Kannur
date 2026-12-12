@@ -495,6 +495,8 @@ button,input,select,textarea{font:inherit;letter-spacing:0}button{cursor:pointer
 @media(max-width:760px){.wpg{grid-template-columns:1fr}.wpv{position:static;order:-1;max-width:340px;margin:auto}}
 .rl-place .wpb{margin-top:8px;border:0;border-radius:99px;padding:6px 14px;font:700 13px var(--ml);background:linear-gradient(90deg,#e11d48,#f97316);color:#fff;cursor:pointer}
 #sT .rk{font-weight:800;white-space:nowrap}#sT .rk.r1{color:#a86b00}#sT .rk.r2{color:#5b6573}#sT .rk.r3{color:#8a4513}#sT tr.top3 td{background:#fff7dc}
+.rl-pdf{display:block;margin:4px auto 12px;border:0;border-radius:99px;padding:9px 22px;font:800 15px var(--ml);color:#fff;background:linear-gradient(90deg,#e11d48,#f97316);cursor:pointer;box-shadow:0 6px 16px #e11d4855}
+@media print{.st.rlp{font-size:11px}.st.rlp td,.st.rlp th{padding:4px 5px}}
 </style><style id="pageCss"></style></head><body>
 <div id="root"></div><div id="printArea"></div><div id="toast" class="hidden" role="status"></div>
 <script>/* ========== helpers ========== */
@@ -831,7 +833,7 @@ function openLive(){
   }
   function sheet(c){
     var a=pubList().find(function(x){return x.code===c;});if(!a)return;var lb=['','ഒന്നാം സ്ഥാനം','രണ്ടാം സ്ഥാനം','മൂന്നാം സ്ഥാനം'];
-    q('.rl-sheet').innerHTML='<div class="rl-grab"></div><div class="rl-sh-head"><div><span class="rl-tag">'+nm[a.cat]+'</span><div class="rl-sh-title">'+esc(a.name)+'</div><div class="rl-sh-sub">Item '+esc(a.code)+' · Result #'+a.no+'</div></div><button class="rl-x" data-a="cs" aria-label="Close">✕</button></div><div class="rl-places">'+top(a).map(function(r,i){return '<div class="rl-place p'+r.rank+'" style="--i:'+i+'">'+face(r.regNo,r.name,'f'+r.rank)+'<div><div class="rl-pl-lbl">'+lb[r.rank]+'</div><div class="rl-pl-name">'+esc((r.members||[r.name]).join(', '))+'</div><div class="rl-pl-school">'+esc(r.school)+' · '+esc(r.sd)+'</div>'+(r.grade?'<span class="rl-pl-grade">Grade '+r.grade+'</span>':'')+'<br><button class="wpb" data-wp="'+esc(r.regNo)+'" data-wc="'+esc(a.code)+'">🖼 വിജയി പോസ്റ്റർ</button></div></div>';}).join('')+'</div><button class="rl-full-btn" data-a="full">മുഴുവൻ ഫലം ▾</button><div class="rl-full"><div><table class="rl-ftable"><thead><tr><th>#</th><th>Participant</th><th>Grade</th><th style="text-align:right">Points</th></tr></thead><tbody>'+a.rows.map(function(r,i){return '<tr style="--i:'+i+'"><td>'+(r.rank||'-')+'</td><td><div class="fn">'+esc(r.name)+'</div><div class="fs">'+(r.code?'Code '+esc(r.code)+' · ':'')+esc(r.school)+' · '+esc(r.sd)+'</div></td><td>'+(r.grade?'<span class="gp">'+r.grade+'</span>':'-')+'</td><td>'+r.pts+'</td></tr>';}).join('')+'</tbody></table></div></div>';
+    q('.rl-sheet').innerHTML='<div class="rl-grab"></div><div class="rl-sh-head"><div><span class="rl-tag">'+nm[a.cat]+'</span><div class="rl-sh-title">'+esc(a.name)+'</div><div class="rl-sh-sub">Item '+esc(a.code)+' · Result #'+a.no+'</div></div><button class="rl-x" data-a="cs" aria-label="Close">✕</button></div><div class="rl-places">'+top(a).map(function(r,i){return '<div class="rl-place p'+r.rank+'" style="--i:'+i+'">'+face(r.regNo,r.name,'f'+r.rank)+'<div><div class="rl-pl-lbl">'+lb[r.rank]+'</div><div class="rl-pl-name">'+esc((r.members||[r.name]).join(', '))+'</div><div class="rl-pl-school">'+esc(r.school)+' · '+esc(r.sd)+'</div>'+(r.grade?'<span class="rl-pl-grade">Grade '+r.grade+'</span>':'')+'<br><button class="wpb" data-wp="'+esc(r.regNo)+'" data-wc="'+esc(a.code)+'">🖼 വിജയി പോസ്റ്റർ</button></div></div>';}).join('')+'</div><button class="rl-full-btn" data-a="full">മുഴുവൻ ഫലം ▾</button><div class="rl-full"><div><button class="rl-pdf" data-pdf="'+esc(a.code)+'">⬇ PDF ഡൗൺലോഡ്</button><table class="rl-ftable"><thead><tr><th>#</th><th>Participant</th><th>Grade</th><th style="text-align:right">Points</th></tr></thead><tbody>'+resOrder(a.rows).map(function(r,i){return '<tr style="--i:'+i+'"><td>'+posLabel(r)+'</td><td><div class="fn">'+esc(r.name)+'</div><div class="fs">'+(r.code?'Code '+esc(r.code)+' · ':'')+esc(r.school)+' · '+esc(r.sd)+'</div></td><td>'+(r.grade?'<span class="gp">'+r.grade+'</span>':'-')+'</td><td>'+r.pts+'</td></tr>';}).join('')+'</tbody></table></div></div>';
     q('.rl-sheet-bd').classList.add('show');
   }
   function all(){indiv();board();list();var n=[];pubList().forEach(function(a){top(a).forEach(function(r){n.push(r.regNo);});});photos(n,function(){if(document.body.contains(w))paintFaces(w);});}
@@ -840,6 +842,7 @@ function openLive(){
     if(e.target.classList.contains('rl-sheet-bd'))return e.target.classList.remove('show');
     var b=e.target.closest('button');if(!b)return;var x=b.dataset;
     if(x.wp){var pr=(D.published[x.wc]||{rows:[]}).rows.find(function(r){return r.regNo===x.wp;})||{};return winPoster({code:x.wc,regNo:x.wp,rank:pr.rank,grade:pr.grade,name:(pr.members||[pr.name||'']).join(', '),school:isGrp(x.wc)?'':pr.school,sd:pr.sd});}
+    if(x.pdf){var pa=D.published[x.pdf];return resultPdf(x.pdf,pa?pa.rows:[]);}
     if(x.o)sheet(x.o);else if(x.i){st.i=+x.i;board();}else if(x.f){st.f=x.f;list();}
     else if(x.a==='x')close();else if(x.a==='cs')q('.rl-sheet-bd').classList.remove('show');
     else if(x.a==='full'){q('.rl-full').classList.toggle('open');}
@@ -892,7 +895,7 @@ P.regs=function(v){
   $('h').onclick=function(e){var x=e.target.dataset,f=function(n){return D.regs.find(function(r){return r.regNo===n;});};if(x.e)regForm(f(x.e),1);if(x.d){var r=f(x.d);ask('Remove '+r.regNo+' — '+r.name+'?',function(){save('delReg',{regNo:x.d},'Removed ✓').then(function(){return republish(r.items);}).then(draw).catch(quiet);});}};
   $('fI').onchange=$('fS').onchange=$('fQ').oninput=draw;$('add').onclick=function(){regForm(null,1);};$('imp').onclick=importDlg;
   var H=['Sl','Reg No','Name','School','Sub District','Phone','Items'];function data(){return rows.map(function(r,i){return [i+1,r.regNo,r.name,r.school,r.sd,r.phone,names(r).join(', ')];});}
-  $('pr').onclick=function(){doPrint('<div class="sheet">'+band('REGISTRATION LIST',$('fI').value)+tbl(H,data())+'</div>',1);};$('xl').onclick=function(){xlsx('registration-list',[H].concat(data()));};draw();
+  $('pr').onclick=function(){doPrint('<div class="sheet">'+band('REGISTRATION LIST',$('fI').value)+tbl(H,data(),'rlp')+'</div>',0);};$('xl').onclick=function(){xlsx('registration-list',[H].concat(data()));};draw();
 };
 function cardHTML(r){var s=D.settings;return '<div class="pcard"><span class="no"><small>REG NO</small>'+esc(r.regNo)+'</span><div class="bn"><img src="'+logo()+'" alt=""><div><b>'+esc(titleY())+'</b><small>'+esc(s.org)+' · Admit Card</small></div></div><div class="bd"><div class="nm">'+(PH[r.regNo]?face(r.regNo,r.name,'cd'):'')+esc(r.name)+'</div><div class="kv"><span>School</span><b>'+esc(r.school)+'</b></div><div class="kv"><span>Sub District</span><b>'+esc(r.sd)+'</b></div><div class="kv"><span>Venue</span><b>'+esc(s.venue||'-')+'</b></div><div class="kv"><span>Date</span><b>'+esc(dmy(s.date)||'-')+'</b></div><div class="its">'+r.items.map(function(c){return '<span>'+esc(c+' '+iname(c))+'</span>';}).join('')+'</div>'+(r.items.some(phoneRule)?'<div class="ins">രചനാമത്സരങ്ങൾക്ക് ഹാളിൽ കയറുമ്പോൾ മൊബൈൽ ഫോൺ സ്റ്റേജ് മാനേജറെ ഏൽപ്പിക്കണം.</div>':'')+'</div><div class="fo"><span>Convener: '+esc(s.convener||'-')+'</span><span>'+esc(s.org)+'</span></div></div>';}
 /* ---- Excel / PDF upload ---- */
@@ -979,6 +982,40 @@ function importDlg(){
   $('imF').onchange=function(){var f=$('imF').files[0];if(!f)return;$('imE').textContent='';$('imH').innerHTML='വായിക്കുന്നു…';readFile(f).then(function(r){rows=r;if(!$('imH'))return;if(!r.length)throw new Error('ഫയലിൽ പേരുകൾ കണ്ടെത്തിയില്ല');draw();}).catch(function(e){if($('imE')){$('imH').innerHTML='';$('imE').textContent=e.message;}});$('imF').value='';};
 }
 /* ---- Higher Level List : എല്ലാ ഇനങ്ങളിലും ഒന്നാം സ്ഥാനം നേടിയവർ ---- */
+/* ---- Result order: 1, 2, 3 സ്ഥാനക്കാർ → A → B → C ഗ്രേഡ് → മറ്റുള്ളവർ ---- */
+function resKey(r){return r.rank&&r.rank<=3?r.rank:r.grade==='A'?4:r.grade==='B'?5:r.grade==='C'?6:7;}
+function resOrder(l){return l.map(function(r,i){return [r,i];}).sort(function(a,b){return resKey(a[0])-resKey(b[0])||((b[0].total||0)-(a[0].total||0))||a[1]-b[1];}).map(function(x){return x[0];});}
+function posLabel(r){return r.rank&&r.rank<=3?['','FIRST','SECOND','THIRD'][r.rank]:r.grade?r.grade+' GRADE':'-';}
+/* റിസൾട്ട് PDF: A4 പേജുകൾ ക്യാൻവാസിൽ വരച്ച് (മലയാളം കൂട്ടക്ഷരങ്ങൾ ശരിയായി വരാൻ) */
+function resultCanvases(code,rows){
+  var W=1240,H=1754,M=70,S=D.settings,pages=[],fl=document.fonts?document.fonts.load('700 30px "Anek Malayalam"','കല AB').catch(quiet):0;
+  return Promise.all([fl,loadImg(logo())]).then(function(im){
+    var lg=im[1],cols=[['Position',150],['Reg No',100],['Name',260],['School',250],['Sub District',170],['Grade',70],['Points',100]],x,c,y;
+    function wrap(t,w){t=String(t==null?'':t);var ws=t.split(' '),l=[],cur='';ws.forEach(function(s){var n=cur?cur+' '+s:s;if(x.measureText(n).width>w&&cur){l.push(cur);cur=s;}else cur=n;});if(cur)l.push(cur);return l.length?l:[''];}
+    function head(first){
+      c=document.createElement('canvas');c.width=W;c.height=H;x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);pages.push(c);y=M;
+      if(first){x.fillStyle='#f3edff';x.fillRect(M,y,W-2*M,150);if(lg){var k=110/Math.max(lg.width,lg.height);x.drawImage(lg,M+20,y+20,lg.width*k,lg.height*k);}
+        x.textAlign='center';x.fillStyle='#c1121f';x.font='800 40px '+PF;x.fillText('RESULT',W/2,y+52);x.fillStyle='#1d1550';x.font='700 26px '+PF;x.fillText(titleY()+' · '+S.org,W/2,y+92);x.font='500 22px '+PF;x.fillText(metaLine(),W/2,y+126);y+=150;
+        x.fillStyle='#b4c6e7';x.fillRect(M,y,W-2*M,58);x.fillStyle='#1d1550';x.font='800 30px '+PF;var i=item(code);x.fillText(code+' : '+iname(code)+(i?'  ('+CAT[i.cat]+')':''),W/2,y+40);y+=58;}
+      x.fillStyle='#ffd966';x.fillRect(M,y,W-2*M,50);x.font='800 21px '+PF;x.fillStyle='#1a1a1a';x.textAlign='left';var cx=M;cols.forEach(function(k){x.fillText(k[0],cx+10,y+33);cx+=k[1];});
+      x.strokeStyle='#999';x.lineWidth=1.5;x.strokeRect(M,y,W-2*M,50);y+=50;
+    }
+    head(1);
+    rows.forEach(function(r){
+      x.font='600 21px '+PF;var cells=[posLabel(r),r.regNo,(r.members||[r.name]).join(', '),r.school,r.sd,r.grade||'-',r.pts],ls=cells.map(function(v,i){return wrap(v,cols[i][1]-18);}),n=Math.max.apply(0,ls.map(function(l){return l.length;})),rh=n*28+22;
+      if(y+rh>H-M-40)head(0);
+      var top3=r.rank&&r.rank<=3;if(top3){x.fillStyle=['','#fff4c7','#eef1f5','#fbe5d6'][r.rank];x.fillRect(M,y,W-2*M,rh);}
+      var cx=M;ls.forEach(function(l,i){x.fillStyle=i===0&&top3?'#a1332a':i===1?'#e02020':'#111';x.font=(i===0||i===1?'800 ':'600 ')+'21px '+PF;l.forEach(function(s,j){x.fillText(s,cx+10,y+34+j*28);});x.strokeStyle='#999';x.strokeRect(cx,y,cols[i][1],rh);cx+=cols[i][1];});
+      y+=rh;
+    });
+    pages.forEach(function(p,i){var g=p.getContext('2d');g.fillStyle='#666';g.font='500 18px '+PF;g.textAlign='right';g.fillText('Page '+(i+1)+' / '+pages.length,W-M,H-40);g.textAlign='left';g.fillText(S.title+' · '+S.org,M,H-40);});
+    return pages;
+  });
+}
+function resultPdf(code,rows){
+  if(!rows.length)return toast('ഫലം ലഭ്യമല്ല',1);toast('PDF തയ്യാറാക്കുന്നു…');
+  Promise.all([resultCanvases(code,resOrder(rows)),lib('jspdf')]).then(function(r){var d=new jspdf.jsPDF({unit:'mm',format:'a4',orientation:'portrait'});r[0].forEach(function(c,i){if(i)d.addPage('a4','portrait');d.addImage(c.toDataURL('image/jpeg',.92),'JPEG',0,0,210,297);});d.save(('result-'+code+'-'+iname(code)).replace(/[^A-Za-z0-9ഀ-ൿ]+/g,'-')+'.pdf');toast('PDF downloaded ✓');},function(e){toast(e.message||'PDF error',1);});
+}
 function hlRows(){
   var out=[];D.items.forEach(function(i){calc(i.code).filter(function(r){return r.rank===1;}).forEach(function(r){
     var reg=D.regs.find(function(x){return x.regNo===r.regNo;});var ms=reg?mates(i.code,reg):[r];
@@ -989,7 +1026,7 @@ P.hl=function(v){
   var l=hlRows(),H=['Sl No','Item','Reg No','Name','Phone','School','Sub District','Grade'],sl=0,last='';
   var rows=l.map(function(r){var first=r.code!==last,it=first?r.item+(r.grp?' (Group)':''):'';if(first)sl++;last=r.code;return [first?sl:'',it,r.regNo,r.name,r.phone,r.school,r.sd,r.grade||''];});
   v.innerHTML='<div class="note">എല്ലാ മത്സര ഇനങ്ങളിലും (വ്യക്തിഗതം + സംഘയിനം) <b>ഒന്നാം സ്ഥാനം</b> നേടിയവരുടെ ലിസ്റ്റ്. സംഘയിനത്തിൽ ടീമിലെ എല്ലാവരും വരും. Score Entry-ൽ സ്കോർ നൽകുന്നതനുസരിച്ച് ഈ ലിസ്റ്റ് മാറും.</div><div class="sts"><div><b>'+D.items.filter(function(i){return calc(i.code).some(function(r){return r.rank===1;});}).length+' / '+D.items.length+'</b>Items with 1st place</div><div><b>'+l.length+'</b>Persons</div></div><div id="h"></div>';
-  out($('h'),'<div class="sheet">'+band('HIGHER LEVEL LIST — FIRST PLACE WINNERS')+tbl(H,rows)+'</div>','higher-level-list',{land:1,aoa:[H].concat(l.map(function(r,i){return [i+1,r.item,r.regNo,r.name,r.phone,r.school,r.sd,r.grade||''];}))});
+  out($('h'),'<div class="sheet">'+band('HIGHER LEVEL LIST — FIRST PLACE WINNERS')+tbl(H,rows)+'</div>','higher-level-list',{aoa:[H].concat(l.map(function(r,i){return [i+1,r.item,r.regNo,r.name,r.phone,r.school,r.sd,r.grade||''];}))});
 };
 P.cards=function(v){
   v.innerHTML='<div class="card"><div class="gr"><label class="f">Reg No<input id="fN" inputmode="numeric"></label><label class="f">Item<select id="fI">'+iopts(1)+'</select></label><label class="f">Sub District<select id="fS">'+sdopts()+'</select></label></div></div><div id="h"></div>';
@@ -1019,12 +1056,13 @@ P.score=function(v){picker(v,function(c,h){
   $('sv').onclick=function(){var m={},bad=false;trs.forEach(function(t){var x=get(t);['j1','j2','j3'].forEach(function(j){if(x[j]!==''&&(+x[j]<0||+x[j]>100))bad=true;});if(JSON.stringify(x)===orig[t.dataset.r])return;var any=x.j1!==''||x.j2!==''||x.j3!=='';if(any)['j1','j2','j3'].forEach(function(j){x[j]=+x[j]||0;});m[t.dataset.r]=any||x.c?x:null;});if(bad)return toast('Score 0 – 100 ആയിരിക്കണം',1);
     save('scores',{code:c,rows:m},'Scores saved ✓').then(function(){trs.forEach(function(t){orig[t.dataset.r]=JSON.stringify(get(t));});return republish([c]);}).catch(quiet);};
   var H=['Reg No','Name','Code Number','J1','J2','J3','Total','Grade','Rank'];function rows(){return trs.map(function(t){var x=get(t);return [t.dataset.r,t.cells[1].textContent,x.c,x.j1,x.j2,x.j3,t.querySelector('.t').textContent,t.querySelector('.g').textContent,t.querySelector('.rk').textContent.replace(/[^A-Z0-9-]/g,'')];});}
-  $('px').onclick=function(){doPrint('<div class="sheet">'+band('SCORE LIST',c)+tbl(H,rows())+'</div>');};$('xx').onclick=function(){xlsx('scores-'+c,[H].concat(rows()));};
+  function sorted(){var l=rows().map(function(r,i){var t=r[6]==='-'?null:+r[6],rk=['FIRST','SECOND','THIRD'].indexOf(r[8])+1;return {r:r,rank:rk,grade:r[7]==='-'?'':r[7],total:t===null?-1:t,i:i};});return resOrder(l).map(function(x){return x.r;});}
+  $('px').onclick=function(){doPrint('<div class="sheet">'+band('SCORE LIST',c)+tbl(H,sorted())+'</div>');};$('xx').onclick=function(){xlsx('scores-'+c,[H].concat(sorted()));};
 });};
 P.results=function(v){
   v.innerHTML='<div class="card"><h3>Announce</h3><div class="note">Announce ചെയ്ത ഫലങ്ങൾ മാത്രമേ ലൈവ് റിസൾട്ടിൽ വരൂ.</div><div class="tw"><table class="tb"><thead><tr><th>Item</th><th>Scored</th><th>Status</th><th></th></tr></thead><tbody>'+D.items.map(function(i){var p=D.published[i.code],n=calc(i.code).length;return '<tr><td>'+esc(i.code+' - '+i.name)+'</td><td>'+n+' / '+entries(i.code).length+'</td><td>'+(p?'✅ Announced':'—')+'</td><td><button class="btn sm '+(p?'bad':'gold')+'" data-a="'+esc(i.code)+'"'+(!p&&!n?' disabled':'')+'>'+(p?'Cancel':'Announce')+'</button></td></tr>';}).join('')+'</tbody></table></div></div><div class="card"><label class="f">View Result<select id="rS"><option value="*">പോയിന്റ് നില (ഉപജില്ല)</option>'+iopts()+'</select></label></div><div id="h"></div>';
   v.onclick=function(e){var c=e.target.dataset.a;if(!c)return;var m={};m[c]=D.published[c]?null:pubRows(c);save('publish',{map:m},m[c]?'Result announced ✓':'Cancelled').then(function(){go('results');}).catch(quiet);};
-  function draw(){var c=$('rS').value;out($('h'),'<div class="sheet">'+(c==='*'?band('POINT TABLE')+tbl(['Rank','Sub District','A','B','C','Points'],standings('all').map(function(r){return [r.rank,r.name,r.A,r.B,r.C,r.points];})):band('RESULT',c)+tbl(['Rank','Reg No','Code','Name','School','Sub District','Total','Grade','Points'],calc(c).map(function(r){return [r.rank||'-',r.regNo,r.code,(r.members||[r.name]).join(', '),r.school,r.sd,r.total,r.grade||'-',r.pts];})))+'</div>',c==='*'?'point-table':'result-'+c);}
+  function draw(){var c=$('rS').value;out($('h'),'<div class="sheet">'+(c==='*'?band('POINT TABLE')+tbl(['Rank','Sub District','A','B','C','Points'],standings('all').map(function(r){return [r.rank,r.name,r.A,r.B,r.C,r.points];})):band('RESULT',c)+tbl(['Position','Reg No','Code','Name','School','Sub District','Total','Grade','Points'],resOrder(calc(c)).map(function(r){return [posLabel(r),r.regNo,r.code,(r.members||[r.name]).join(', '),r.school,r.sd,r.total,r.grade||'-',r.pts];})))+'</div>',c==='*'?'point-table':'result-'+c);if(c!=='*'){var bb=document.createElement('button');bb.className='btn';bb.textContent='⬇ Result PDF (Download)';bb.onclick=function(){resultPdf(c,calc(c));};$('h').querySelector('.br2').appendChild(bb);}}
   $('rS').onchange=draw;draw();
 };
 P.items=function(v){
