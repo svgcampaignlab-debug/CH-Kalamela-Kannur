@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <script>
 /* ===== Google Script-ന്റെ ലിങ്ക് (…/exec) താഴെ രണ്ട് ഉദ്ധരണി ചിഹ്നങ്ങൾക്കിടയിൽ പേസ്റ്റ് ചെയ്യുക ===== */
-var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx5z_IDxwT_wULBGReDN2jc3iih1xXJHbFPGsvEJZtDzqnOeFPAW4OHVYE___u83Kuo/exec";
+var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyE8YQkUws3QAPsuKe9u-fO4R24SPeaLMOS1YO0ugfXaIADi8NQ81tnVhdoSOokUQ8a/exec";
 </script>
 <html lang="ml"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CH കലാമേള | KATF കണ്ണൂർ ജില്ല</title>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -497,6 +497,7 @@ button,input,select,textarea{font:inherit;letter-spacing:0}button{cursor:pointer
 #sT .rk{font-weight:800;white-space:nowrap}#sT .rk.r1{color:#a86b00}#sT .rk.r2{color:#5b6573}#sT .rk.r3{color:#8a4513}#sT tr.top3 td{background:#fff7dc}
 .rl-pdf{display:block;margin:4px auto 12px;border:0;border-radius:99px;padding:9px 22px;font:800 15px var(--ml);color:#fff;background:linear-gradient(90deg,#e11d48,#f97316);cursor:pointer;box-shadow:0 6px 16px #e11d4855}
 @media print{.st.rlp{font-size:11px}.st.rlp td,.st.rlp th{padding:4px 5px}}
+.rl-ftable .wpb.sm{margin:0;padding:5px 9px;font-size:15px;border:0;border-radius:99px;background:linear-gradient(90deg,#e11d48,#f97316);color:#fff;cursor:pointer}
 </style><style id="pageCss"></style></head><body>
 <div id="root"></div><div id="printArea"></div><div id="toast" class="hidden" role="status"></div>
 <script>/* ========== helpers ========== */
@@ -648,14 +649,14 @@ function winPoster(pre){
   function close(){o.remove();}
   q('.x').onclick=close;o.onclick=function(e){if(e.target===o)close();};
   o.querySelectorAll('.cap').forEach(caps);
-  function wins(){var p=D.published[f.code];return p?p.rows.filter(function(r){return r.rank&&r.rank<=3;}):[];}
-  function fillW(){var l=wins();q('#wpWw').classList.toggle('hidden',!l.length);q('#wpW').innerHTML='<option value="">— സ്വയം ടൈപ്പ് ചെയ്യുക —</option>'+l.map(function(r,i){return '<option value="'+i+'"'+(r.regNo===f.regNo?' selected':'')+'>'+['','🥇','🥈','🥉'][r.rank]+' '+esc((r.members||[r.name]).join(', '))+' · '+esc(r.sd)+'</option>';}).join('');}
+  function wins(){var p=D.published[f.code];return p?resOrder(p.rows.filter(function(r){return (r.rank&&r.rank<=3)||r.grade;})):[];}
+  function fillW(){var l=wins();q('#wpWw').classList.toggle('hidden',!l.length);q('#wpW').innerHTML='<option value="">— സ്വയം ടൈപ്പ് ചെയ്യുക —</option>'+l.map(function(r,i){return '<option value="'+i+'"'+(r.regNo===f.regNo?' selected':'')+'>'+(r.rank&&r.rank<=3?['','🥇','🥈','🥉'][r.rank]+' ':'')+esc(posText(r.rank<=3?r.rank:0,r.grade)||'-')+' — '+esc((r.members||[r.name]).join(', '))+' · '+esc(r.sd)+'</option>';}).join('');}
   function photoState(){q('#wpX').classList.toggle('hidden',!f.photo);q('#wpR').classList.toggle('hidden',!raw);q('#wpP').textContent=f.photo?'':'ഫോട്ടോ ഇല്ല — അപ്‌ലോഡ് ചെയ്യാം (നിർബന്ധമില്ല)';}
   function render(){clearTimeout(tm);tm=setTimeout(function(){winCanvas(f).then(function(c){if(!document.body.contains(o))return;c.style.cssText='width:100%;height:auto;border-radius:12px;box-shadow:0 10px 30px #1d155044';var v=q('#wpV');v.innerHTML='';v.appendChild(c);o._c=c;});},120);}
   function sync(){q('#wpPo').value=f.pos;q('#wpI').value=f.code;q('#wpN').value=f.name;q('#wpS').value=f.school;q('#wpD').value=f.sd;photoState();render();}
   function usePhoto(n){f.photo='';raw='';if(!n){sync();return;}photos([n],function(){if(f.regNo!==n)return;f.photo=PH[n]||'';raw=f.photo;sync();});}
   q('#wpI').onchange=function(){f.code=q('#wpI').value;fillW();var l=wins();if(l.length&&!l.some(function(r){return r.regNo===f.regNo;})){q('#wpW').value='0';q('#wpW').onchange();}else render();};
-  q('#wpW').onchange=function(){var r=wins()[q('#wpW').value];if(!r){f.regNo='';f.pos='';q('#wpPo').value='';return render();}f.regNo=r.regNo;f.pos=posText(r.rank,r.grade);f.name=(r.members||[r.name]).join(', ');f.school=isGrp(f.code)?'':r.school;f.sd=r.sd;sync();usePhoto(r.regNo);};
+  q('#wpW').onchange=function(){var r=wins()[q('#wpW').value];if(!r){f.regNo='';f.pos='';q('#wpPo').value='';return render();}f.regNo=r.regNo;f.pos=posText(r.rank<=3?r.rank:0,r.grade);f.name=(r.members||[r.name]).join(', ');f.school=isGrp(f.code)?'':r.school;f.sd=r.sd;sync();usePhoto(r.regNo);};
   ['N','S','D'].forEach(function(k){q('#wp'+k).addEventListener('input',function(){f[{N:'name',S:'school',D:'sd'}[k]]=this.value.toUpperCase();render();});});
   q('#wpF').onchange=function(){var fl=q('#wpF').files[0];if(!fl)return;var rd=new FileReader();rd.onload=function(){raw=rd.result;cropper(raw,function(u){f.photo=u;photoState();render();});};rd.readAsDataURL(fl);q('#wpF').value='';};
   q('#wpR').onclick=function(){cropper(raw,function(u){f.photo=u;photoState();render();});};
@@ -833,7 +834,7 @@ function openLive(){
   }
   function sheet(c){
     var a=pubList().find(function(x){return x.code===c;});if(!a)return;var lb=['','ഒന്നാം സ്ഥാനം','രണ്ടാം സ്ഥാനം','മൂന്നാം സ്ഥാനം'];
-    q('.rl-sheet').innerHTML='<div class="rl-grab"></div><div class="rl-sh-head"><div><span class="rl-tag">'+nm[a.cat]+'</span><div class="rl-sh-title">'+esc(a.name)+'</div><div class="rl-sh-sub">Item '+esc(a.code)+' · Result #'+a.no+'</div></div><button class="rl-x" data-a="cs" aria-label="Close">✕</button></div><div class="rl-places">'+top(a).map(function(r,i){return '<div class="rl-place p'+r.rank+'" style="--i:'+i+'">'+face(r.regNo,r.name,'f'+r.rank)+'<div><div class="rl-pl-lbl">'+lb[r.rank]+'</div><div class="rl-pl-name">'+esc((r.members||[r.name]).join(', '))+'</div><div class="rl-pl-school">'+esc(r.school)+' · '+esc(r.sd)+'</div>'+(r.grade?'<span class="rl-pl-grade">Grade '+r.grade+'</span>':'')+'<br><button class="wpb" data-wp="'+esc(r.regNo)+'" data-wc="'+esc(a.code)+'">🖼 വിജയി പോസ്റ്റർ</button></div></div>';}).join('')+'</div><button class="rl-full-btn" data-a="full">മുഴുവൻ ഫലം ▾</button><div class="rl-full"><div><button class="rl-pdf" data-pdf="'+esc(a.code)+'">⬇ PDF ഡൗൺലോഡ്</button><table class="rl-ftable"><thead><tr><th>#</th><th>Participant</th><th>Grade</th><th style="text-align:right">Points</th></tr></thead><tbody>'+resOrder(a.rows).map(function(r,i){return '<tr style="--i:'+i+'"><td>'+posLabel(r)+'</td><td><div class="fn">'+esc(r.name)+'</div><div class="fs">'+(r.code?'Code '+esc(r.code)+' · ':'')+esc(r.school)+' · '+esc(r.sd)+'</div></td><td>'+(r.grade?'<span class="gp">'+r.grade+'</span>':'-')+'</td><td>'+r.pts+'</td></tr>';}).join('')+'</tbody></table></div></div>';
+    q('.rl-sheet').innerHTML='<div class="rl-grab"></div><div class="rl-sh-head"><div><span class="rl-tag">'+nm[a.cat]+'</span><div class="rl-sh-title">'+esc(a.name)+'</div><div class="rl-sh-sub">Item '+esc(a.code)+' · Result #'+a.no+'</div></div><button class="rl-x" data-a="cs" aria-label="Close">✕</button></div><div class="rl-places">'+top(a).map(function(r,i){return '<div class="rl-place p'+r.rank+'" style="--i:'+i+'">'+face(r.regNo,r.name,'f'+r.rank)+'<div><div class="rl-pl-lbl">'+lb[r.rank]+'</div><div class="rl-pl-name">'+esc((r.members||[r.name]).join(', '))+'</div><div class="rl-pl-school">'+esc(r.school)+' · '+esc(r.sd)+'</div>'+(r.grade?'<span class="rl-pl-grade">Grade '+r.grade+'</span>':'')+'<br><button class="wpb" data-wp="'+esc(r.regNo)+'" data-wc="'+esc(a.code)+'">🖼 വിജയി പോസ്റ്റർ</button></div></div>';}).join('')+'</div><button class="rl-full-btn" data-a="full">മുഴുവൻ ഫലം ▾</button><div class="rl-full"><div><button class="rl-pdf" data-pdf="'+esc(a.code)+'">⬇ PDF ഡൗൺലോഡ്</button><table class="rl-ftable"><thead><tr><th>#</th><th>Participant</th><th>Grade</th><th style="text-align:right">Points</th><th>പോസ്റ്റർ</th></tr></thead><tbody>'+resOrder(a.rows).map(function(r,i){return '<tr style="--i:'+i+'"><td>'+posLabel(r)+'</td><td><div class="fn">'+esc(r.name)+'</div><div class="fs">'+(r.code?'Code '+esc(r.code)+' · ':'')+esc(r.school)+' · '+esc(r.sd)+'</div></td><td>'+(r.grade?'<span class="gp">'+r.grade+'</span>':'-')+'</td><td>'+r.pts+'</td><td>'+((r.rank&&r.rank<=3)||r.grade?'<button class="wpb sm" title="വിജയി പോസ്റ്റർ" data-wp="'+esc(r.regNo)+'" data-wc="'+esc(a.code)+'">🖼</button>':'')+'</td></tr>';}).join('')+'</tbody></table></div></div>';
     q('.rl-sheet-bd').classList.add('show');
   }
   function all(){indiv();board();list();var n=[];pubList().forEach(function(a){top(a).forEach(function(r){n.push(r.regNo);});});photos(n,function(){if(document.body.contains(w))paintFaces(w);});}
@@ -841,7 +842,7 @@ function openLive(){
   w.onclick=function(e){
     if(e.target.classList.contains('rl-sheet-bd'))return e.target.classList.remove('show');
     var b=e.target.closest('button');if(!b)return;var x=b.dataset;
-    if(x.wp){var pr=(D.published[x.wc]||{rows:[]}).rows.find(function(r){return r.regNo===x.wp;})||{};return winPoster({code:x.wc,regNo:x.wp,rank:pr.rank,grade:pr.grade,name:(pr.members||[pr.name||'']).join(', '),school:isGrp(x.wc)?'':pr.school,sd:pr.sd});}
+    if(x.wp){var pr=(D.published[x.wc]||{rows:[]}).rows.find(function(r){return r.regNo===x.wp;})||{};return winPoster({code:x.wc,regNo:x.wp,rank:pr.rank<=3?pr.rank:0,grade:pr.grade,name:(pr.members||[pr.name||'']).join(', '),school:isGrp(x.wc)?'':pr.school,sd:pr.sd});}
     if(x.pdf){var pa=D.published[x.pdf];return resultPdf(x.pdf,pa?pa.rows:[]);}
     if(x.o)sheet(x.o);else if(x.i){st.i=+x.i;board();}else if(x.f){st.f=x.f;list();}
     else if(x.a==='x')close();else if(x.a==='cs')q('.rl-sheet-bd').classList.remove('show');
